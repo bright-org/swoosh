@@ -117,12 +117,13 @@ defmodule Swoosh.Adapters.Local.Storage.Memory do
   end
 
   def handle_call({:push, email}, _from, emails) do
-    id = :crypto.strong_rand_bytes(16) |> Base.encode16() |> String.downcase()
+    id = :binary.encode_hex(:crypto.strong_rand_bytes(16), :lowercase)
 
-    email =
-      email
-      |> Swoosh.Email.header("Message-ID", id)
-      |> Swoosh.Email.put_private(:sent_at, DateTime.utc_now() |> DateTime.to_iso8601())
+    # email =
+    #   email
+    #   |> Swoosh.Email.header("Message-ID", id)
+    #   |> Swoosh.Email.put_private(:sent_at, DateTime.utc_now() |> DateTime.to_iso8601())
+    email = Swoosh.Email.header(email, "Message-ID", id)
 
     attachments_with_data =
       Enum.map(email.attachments, fn attachment ->
