@@ -168,8 +168,6 @@ defmodule Swoosh.Mailer do
         end)
       end
 
-      @on_load :validate_dependency
-
       @doc false
       def validate_dependency do
         adapter = Keyword.get(parse_config([]), :adapter)
