@@ -10,5 +10,5 @@ defmodule Swoosh do
   def version, do: @version
 
   @doc false
-  def json_library, do: Application.fetch_env!(:swoosh, :json_library)
+  def json_library, do: Jason
 end

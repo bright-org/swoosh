@@ -13,14 +13,14 @@ defmodule Swoosh.Adapters.Local.Storage.Memory do
   Starts the server
   """
   def start(args \\ []) do
-    GenServer.start(__MODULE__, args, name: {:global, __MODULE__})
+    GenServer.start(__MODULE__, args, name: __MODULE__)
   end
 
   @doc """
   Stops the server
   """
   def stop() do
-    GenServer.stop({:global, __MODULE__})
+    GenServer.stop(__MODULE__)
   end
 
   @doc ~S"""
@@ -37,7 +37,7 @@ defmodule Swoosh.Adapters.Local.Storage.Memory do
       %Swoosh.Email{from: {"", "tony.stark@example.com"}, headers: %{"Message-ID": "a1b2c3"}, [...]}
   """
   def push(email) do
-    GenServer.call({:global, __MODULE__}, {:push, email})
+    GenServer.call(__MODULE__, {:push, email})
   end
 
   @doc ~S"""
@@ -57,7 +57,7 @@ defmodule Swoosh.Adapters.Local.Storage.Memory do
       0
   """
   def pop() do
-    GenServer.call({:global, __MODULE__}, :pop)
+    GenServer.call(__MODULE__, :pop)
   end
 
   @doc ~S"""
@@ -73,7 +73,7 @@ defmodule Swoosh.Adapters.Local.Storage.Memory do
       %Swoosh.Email{from: {"", "tony.stark@example.com"}, headers: %{"Message-ID": "a1b2c3"}, [...]}
   """
   def get(id) do
-    GenServer.call({:global, __MODULE__}, {:get, id})
+    GenServer.call(__MODULE__, {:get, id})
   end
 
   @doc ~S"""
@@ -89,7 +89,7 @@ defmodule Swoosh.Adapters.Local.Storage.Memory do
       [%Swoosh.Email{from: {"", "tony.stark@example.com"}, headers: %{"Message-ID": "a1b2c3"}, [...]}]
   """
   def all() do
-    GenServer.call({:global, __MODULE__}, :all)
+    GenServer.call(__MODULE__, :all)
   end
 
   @doc ~S"""
@@ -107,7 +107,7 @@ defmodule Swoosh.Adapters.Local.Storage.Memory do
       []
   """
   def delete_all() do
-    GenServer.call({:global, __MODULE__}, :delete_all)
+    GenServer.call(__MODULE__, :delete_all)
   end
 
   # Callbacks
@@ -117,12 +117,13 @@ defmodule Swoosh.Adapters.Local.Storage.Memory do
   end
 
   def handle_call({:push, email}, _from, emails) do
-    id = :crypto.strong_rand_bytes(16) |> Base.encode16() |> String.downcase()
+    id = :binary.encode_hex(:crypto.strong_rand_bytes(16), :lowercase)
 
-    email =
-      email
-      |> Swoosh.Email.header("Message-ID", id)
-      |> Swoosh.Email.put_private(:sent_at, DateTime.utc_now() |> DateTime.to_iso8601())
+    # email =
+    #   email
+    #   |> Swoosh.Email.header("Message-ID", id)
+    #   |> Swoosh.Email.put_private(:sent_at, DateTime.utc_now() |> DateTime.to_iso8601())
+    email = Swoosh.Email.header(email, "Message-ID", id)
 
     attachments_with_data =
       Enum.map(email.attachments, fn attachment ->
